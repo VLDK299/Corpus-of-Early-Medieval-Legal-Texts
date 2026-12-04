@@ -1,13 +1,11 @@
 """
 Общие утилиты для corpus-скриптов.
-
-Токенизация: \\w+ (совпадает с count_tokens.py).
+Токенизация: \w+ (совпадает с count_tokens.py).
 Орфография не нормализуется.
-
 Структура путей:
-    texts/anglo_saxon/<doc_id>.txt
-    texts/anglo_saxon/refs/<doc_id>.refs.tsv
-    texts/continental/<doc_id>.txt
+texts/anglo_saxon/<doc_id>.txt
+texts/anglo_saxon/refs/<doc_id>.refs.tsv
+texts/continental/<doc_id>.txt
 """
 import csv
 import re
@@ -16,11 +14,13 @@ from pathlib import Path
 
 TOKEN_RE = re.compile(r"\w+", re.UNICODE)
 
+# Допустимые значения колонки horizon в metadata.tsv
+VALID_HORIZONS = {"horizon_I", "horizon_II", "horizon_III", "horizon_IV"}
+
 
 # ---------------------------------------------------------------------------
 # Metadata / texts
 # ---------------------------------------------------------------------------
-
 def load_metadata(meta_path):
     """Загружает metadata.tsv как список словарей (строки)."""
     rows = []
@@ -62,21 +62,19 @@ def _load_refs_tsv(refs_path):
             if not ref or ref.lower() == "none" or not text.strip():
                 continue
             rows.append((ref, text))
-        return rows
+    return rows
 
 
 def load_doc_tokens_with_pos(doc_meta, corpus_dir, refs_subdir="refs"):
     """
     Генератор (ref, token, pos) для одного документа.
-
     Порядок предпочтения:
-      1. texts/anglo_saxon/refs/<doc_id>.refs.tsv  → source_ref из файла
-      2. texts/anglo_saxon/<doc_id>.txt            → номер строки (1-based)
-      3. texts/continental/<doc_id>.txt            → номер строки (1-based)
+       1. texts/anglo_saxon/refs/<doc_id>.refs.tsv  → source_ref из файла
+       2. texts/anglo_saxon/<doc_id>.txt            → номер строки (1-based)
+       3. texts/continental/<doc_id>.txt            → номер строки (1-based)
     """
     subcorpus = doc_meta["subcorpus"]
     doc_id = doc_meta["doc_id"]
-
     if subcorpus == "insular":
         base = Path(corpus_dir) / "texts" / "anglo_saxon"
         refs_path = base / refs_subdir / f"{doc_id}.refs.tsv"
@@ -90,7 +88,6 @@ def load_doc_tokens_with_pos(doc_meta, corpus_dir, refs_subdir="refs"):
         return
 
     pos = 0
-
     if refs_path is not None:
         rows = _load_refs_tsv(refs_path)
         if rows is not None:
@@ -99,7 +96,6 @@ def load_doc_tokens_with_pos(doc_meta, corpus_dir, refs_subdir="refs"):
                     yield ref, tok, pos
                     pos += 1
             return
-
     if txt_path.exists():
         with open(txt_path, encoding="utf-8") as f:
             for lineno, line in enumerate(f, 1):
@@ -107,18 +103,26 @@ def load_doc_tokens_with_pos(doc_meta, corpus_dir, refs_subdir="refs"):
                     yield f"line {lineno}", tok, pos
                     pos += 1
         return
-
     sys.stderr.write(
         f"WARN: нет файла для {doc_id} "
         f"(искал {refs_path or '-'} и {txt_path})\n"
     )
 
 
-def iter_docs(metadata, corpus_dir, subcorpus="both"):
-    """Генератор (doc_meta, tokens) где tokens — список строк."""
+def iter_docs(metadata, corpus_dir, subcorpus="both", horizons=None):
+    """
+    Генератор (doc_meta, tokens), где tokens — список строк.
+    Параметры:
+      subcorpus: 'both' | 'continental' | 'insular'
+      horizons:  список вида ['horizon_I', 'horizon_II'] или None (без фильтра).
+    """
     for meta in metadata:
         if subcorpus != "both" and meta["subcorpus"] != subcorpus:
             continue
+        if horizons is not None:
+            h = meta.get("horizon", "")
+            if h not in horizons:
+                continue
         tokens = [tok for _, tok, _ in load_doc_tokens_with_pos(meta, corpus_dir)]
         yield meta, tokens
 
@@ -126,24 +130,20 @@ def iter_docs(metadata, corpus_dir, subcorpus="both"):
 # ---------------------------------------------------------------------------
 # Query parsing and matching
 # ---------------------------------------------------------------------------
-
 def parse_query(query, use_regex=False, ignore_case=False):
     """
     Разбирает поисковый запрос.
-
     Без -r:
-      - пробел разделяет фразу на токены;
-      - '*' внутри токена -> '.*' (glob-стиль);
-      - каждый токен матчится как полное слово (^...$).
-
+       - пробел разделяет фразу на токены;
+       - '*' внутри токена -> '.*' (glob-стиль);
+       - каждый токен матчится как полное слово (^...$).
     С -r:
-      - пробел разделяет фразу на позиции (по одному регэкспу на токен);
-      - каждый фрагмент применяется как регэксп через re.match;
-      - чтобы regex-фрагмент матчился целиком, добавьте '$' вручную;
-      - литеральный пробел внутри одного регэкспа невозможен
-        (токены не содержат пробелов), поэтому '\\s+' между токенами
-        не работает — пишите фразу через пробел.
-
+       - пробел разделяет фразу на позиции (по одному регэкспу на токен);
+       - каждый фрагмент применяется как регэксп через re.match;
+       - чтобы regex-фрагмент матчился целиком, добавьте '$' вручную;
+       - литеральный пробел внутри одного регэкспа невозможен
+         (токены не содержат пробелов), поэтому '\\s+' между токенами
+         не работает — пишите фразу через пробел.
     Возвращает список скомпилированных шаблонов; фраза матчится как
     последовательность (см. find_matches).
     """
@@ -166,7 +166,6 @@ def parse_query(query, use_regex=False, ignore_case=False):
 def find_matches(tokens, patterns):
     """
     Возвращает (start, end_inclusive) для каждого совпадения.
-
     Фраза из L шаблонов ищется как L подряд идущих токенов,
     каждый из которых матчится соответствующим шаблоном через .match().
     """
@@ -182,13 +181,10 @@ def find_matches(tokens, patterns):
 # ---------------------------------------------------------------------------
 # Variants (variants.tsv)
 # ---------------------------------------------------------------------------
-
 def load_variants(path):
     """
     Загружает variants.tsv.
-
     Колонки: base_term, variants (через запятую), exact (yes/no; опционально).
-
     Возвращает dict base_term -> {"variants": [...], "exact": bool}.
     Если файла нет — {}. Если колонки exact нет — exact=False.
     """
@@ -219,10 +215,8 @@ def load_variants(path):
 def build_variant_pattern(base, variants, ignore_case=False, exact=False):
     """
     Строит regex из списка вариантов.
-
     exact=False: ^(?:v1|v2|...)\\w*$  — с суффиксом (wergeld -> wergeldum).
     exact=True:  ^(?:v1|v2|...)$      — точное совпадение одного из вариантов.
-
     Возвращает (compiled_pattern, regex_string) для логирования.
     """
     if not variants:

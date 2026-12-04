@@ -1,43 +1,40 @@
 #!/usr/bin/env python3
 """
 Коллокации для корпуса раннесредневековых правовых текстов.
-
 Примеры:
-    python scripts/collocations.py "wergeld*" -w 5
-    python scripts/collocations.py "si" -s continental --min-freq 5 --top 50
-    python scripts/collocations.py "cyning" -w 3 -m mi --tsv
-    python scripts/collocations.py -V wergeld -i -w 5
-    python scripts/collocations.py "gif" -o coll_gif.tsv
-
+python scripts/collocations.py "wergeld*" -w 5
+python scripts/collocations.py "si" -s continental --min-freq 5 --top 50
+python scripts/collocations.py "cyning" -w 3 -m mi --tsv
+python scripts/collocations.py -V wergeld -i -w 5
+python scripts/collocations.py "gif" -o coll_gif.tsv
+python scripts/collocations.py -V wergeld -i --horizon II III
 Метрики:
-    ll (по умолчанию) — log-likelihood (Dunning 1993);
-    mi              — mutual information, log2(O/E);
-    tscore          — (O - E) / sqrt(O);
-    dice            — 2*O / (f_node + f_coll).
-
+ll (по умолчанию) — log-likelihood (Dunning 1993);
+mi              — mutual information, log2(O/E);
+tscore          — (O - E) / sqrt(O);
+dice            — 2*O / (f_node + f_coll).
 Формула таблицы 2x2:
-    O11 = совместные вхождения в окне
-    O12 = f_coll - O11
-    O21 = total_slots - O11       (все слоты окон минус O11)
-    O22 = N - total_slots - f_coll + O11
-    E11 = f_coll * total_slots / N
-    ...
-    LL  = 2*Sum Oi*ln(Oi/Ei)
-
+O11 = совместные вхождения в окне
+O12 = f_coll - O11
+O21 = total_slots - O11       (все слоты окон минус O11)
+O22 = N - total_slots - f_coll + O11
+E11 = f_coll * total_slots / N
+...
+LL  = 2*Sum Oi*ln(Oi/Ei)
 Если O22 < 0 (узел очень частотный), для этой коллокаты LL = n/a,
 остальные метрики выводятся; в stderr — агрегированное предупреждение.
-
 С --tsv:
-    На stdout — только TSV-таблица (без служебных строк),
-    служебная строка '# node=...' уходит в stderr.
-    Удобно для pandas.read_csv(sep="\\t") и Excel.
+На stdout — только TSV-таблица (без служебных строк),
+служебная строка '# node=...' уходит в stderr.
+Удобно для pandas.read_csv(sep="\\t") и Excel.
+--horizon: фильтр по хронологическим горизонтам (I/II/III/IV),
+  можно указывать несколько; без флага — все документы.
 """
 import argparse
 import math
 import sys
 from collections import Counter
 from pathlib import Path
-
 from corpus_utils import (
     load_metadata,
     load_doc_tokens_with_pos,
@@ -63,6 +60,13 @@ def log_likelihood(o11, o12, o21, o22):
     return 2.0 * s
 
 
+def _normalize_horizons(raw):
+    """['II','III'] -> ['horizon_II','horizon_III']; None -> None."""
+    if not raw:
+        return None
+    return [f"horizon_{h}" for h in raw]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Коллокации.")
     ap.add_argument("node", nargs="?", default=None,
@@ -80,7 +84,8 @@ def main():
     ap.add_argument("-o", "--output")
     ap.add_argument("--tsv", action="store_true",
                     help="чистый TSV на stdout; служебная строка '# node=...' → stderr")
-
+    ap.add_argument("--horizon", nargs="+", choices=["I", "II", "III", "IV"],
+                    help="фильтр по хронологическим горизонтам (можно несколько)")
     # variants
     ap.add_argument("-V", "--variants", dest="variants_base", metavar="BASE",
                     help="base_term из variants.tsv (расширяет запрос по вариантам орфографии)")
@@ -88,7 +93,6 @@ def main():
                     help="путь к variants.tsv относительно --corpus-dir (по умолчанию variants.tsv)")
     ap.add_argument("--variants-exact", action="store_true",
                     help="с -V: только точные варианты, без \\w* суффикса")
-
     ap.add_argument("--corpus-dir", default=".")
     ap.add_argument("--metadata", default="metadata.tsv")
     args = ap.parse_args()
@@ -103,6 +107,8 @@ def main():
     if args.variants_base and args.regex:
         sys.stderr.write("ERR: -V и -r взаимоисключающие.\n")
         sys.exit(2)
+
+    horizons = _normalize_horizons(args.horizon)
 
     # Шаблоны
     if args.variants_base:
@@ -121,7 +127,6 @@ def main():
         )
         patterns = [pattern]
         node_label = f"{args.variants_base} (variants: {regex_str})"
-        sys.stderr.write(f"# variants: {node_label}\n")
     else:
         patterns = parse_query(args.node, args.regex, args.ignore_case)
         if not patterns:
@@ -131,17 +136,27 @@ def main():
 
     metadata = load_metadata(Path(args.corpus_dir) / args.metadata)
 
+    # Сводка по фильтрам в stderr
+    filter_bits = [f"subcorpus={args.subcorpus}"]
+    if horizons:
+        filter_bits.append(f"horizons={','.join(h.replace('horizon_','') for h in horizons)}")
+    sys.stderr.write(f"# filter: {'; '.join(filter_bits)}\n")
+
     # Первый проход: частоты
     f_coll = Counter()
     f_node = 0
     N = 0
     docs = []
+    docs_seen = 0
     for meta in metadata:
         if args.subcorpus != "both" and meta["subcorpus"] != args.subcorpus:
+            continue
+        if horizons is not None and meta.get("horizon", "") not in horizons:
             continue
         tokens = [tok for _, tok, _ in load_doc_tokens_with_pos(meta, args.corpus_dir)]
         if not tokens:
             continue
+        docs_seen += 1
         docs.append(tokens)
         N += len(tokens)
         f_coll.update(tokens)
@@ -218,9 +233,14 @@ def main():
         else sys.stdout
     )
     try:
+        horizon_tag = (
+            ",".join(h.replace("horizon_", "") for h in horizons)
+            if horizons else "all"
+        )
         header_info = (
             f"# node={node_label!r} f_node={f_node} N={N} "
-            f"window={args.window} measure={args.measure}\n"
+            f"docs={docs_seen} window={args.window} measure={args.measure} "
+            f"horizons={horizon_tag}\n"
         )
         if args.tsv:
             sys.stderr.write(header_info)

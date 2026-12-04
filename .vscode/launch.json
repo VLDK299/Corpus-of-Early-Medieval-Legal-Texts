@@ -1,131 +1,304 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "1. Конкорданс: wergeld (все варианты)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "wergeld", "-i", "-w", "5"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "2. Конкорданс: wergeld (континент)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "wergeld", "-i", "-w", "7", "-s", "continental"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "3. Конкорданс: wergeld (остров)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "wergeld", "-i", "-w", "7", "-s", "insular"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "4. Конкорданс: murdrum / morth",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "murdrum", "-i", "-w", "5"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "5. Конкорданс: si quis (континент)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["si quis", "-i", "-s", "continental", "-n", "50"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "6. Конкорданс: gif / gyf",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "gif", "-i", "-w", "5", "-n", "100"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "7. Конкорданс: cyning / king",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "cyning", "-i", "-w", "5"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "8. Конкорданс: mid / mit",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "mid", "-i", "-w", "5", "-n", "50"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "9. Конкорданс: forgieldan",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/concordance.py",
-            "args": ["-V", "forgieldan", "-i", "-w", "5"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "10. Коллокации: wergeld (всё)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/collocations.py",
-            "args": ["-V", "wergeld", "-i", "-w", "5", "--min-ll", "3.84", "--top", "30"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "11. Коллокации: murdrum",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/collocations.py",
-            "args": ["-V", "murdrum", "-i", "-w", "5", "--min-ll", "3.84"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "12. Коллокации: cyning (остров)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/collocations.py",
-            "args": ["-V", "cyning", "-i", "-s", "insular", "-w", "5", "--min-ll", "3.84", "--top", "30"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "13. Коллокации: componere (континент)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/collocations.py",
-            "args": ["-V", "componere", "-i", "-s", "continental", "-w", "5", "--min-ll", "3.84"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        },
-        {
-            "name": "14. Коллокации: solvere (континент)",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/scripts/collocations.py",
-            "args": ["-V", "solvere", "-i", "-s", "continental", "-w", "5", "--min-ll", "3.84"],
-            "console": "integratedTerminal",
-            "cwd": "${workspaceFolder}"
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Конкорданс: wergeld (все варианты)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "wergeld", "-i", "-w", "5"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "2. Конкорданс: wergeld (континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "wergeld", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "3. Конкорданс: wergeld (остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "wergeld", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "4. Конкорданс: murdrum / morth",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "murdrum", "-i", "-w", "5"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "5. Конкорданс: si quis (континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["si quis", "-i", "-s", "continental", "-n", "50"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "6. Конкорданс: gif / gyf",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "gif", "-i", "-w", "5", "-n", "100"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "7. Конкорданс: cyning / king",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "cyning", "-i", "-w", "5"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "8. Конкорданс: mid / mit",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "mid", "-i", "-w", "5", "-n", "50"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "9. Конкорданс: forgieldan",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "forgieldan", "-i", "-w", "5"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "10. Коллокации: wergeld (всё)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "wergeld", "-i", "-w", "5", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "11. Коллокации: murdrum",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "murdrum", "-i", "-w", "5", "--min-ll", "3.84"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "12. Коллокации: cyning (остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "cyning", "-i", "-s", "insular", "-w", "5", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "13. Коллокации: componere (континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "componere", "-i", "-s", "continental", "-w", "5", "--min-ll", "3.84"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "14. Коллокации: solvere (континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "solvere", "-i", "-s", "continental", "-w", "5", "--min-ll", "3.84"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+
+    {
+      "name": "15. Конкорданс: wergeld (горизонт II, обе традиции)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "wergeld", "-i", "-w", "7", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "16. Конкорданс: wergeld (горизонт III, обе традиции)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "wergeld", "-i", "-w", "7", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "17. Конкорданс: cyning (горизонт II, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "cyning", "-i", "-w", "7", "-s", "insular", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "18. Конкорданс: cyning (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "cyning", "-i", "-w", "7", "-s", "insular", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "19. Конкорданс: cyning (горизонт IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "cyning", "-i", "-w", "7", "-s", "insular", "--horizon", "IV"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "20. Конкорданс: lex (горизонт I, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "lex", "-i", "-w", "7", "-s", "continental", "--horizon", "I"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "21. Конкорданс: lex (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "lex", "-i", "-w", "7", "-s", "continental", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "22. Конкорданс: lex (горизонт III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "lex", "-i", "-w", "7", "-s", "continental", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "23. Конкорданс: componere (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "componere", "-i", "-w", "7", "-s", "continental", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "24. Конкорданс: componere (горизонт III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "componere", "-i", "-w", "7", "-s", "continental", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+
+    {
+      "name": "25. Коллокации: wergeld (горизонт II)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "wergeld", "-i", "-w", "5", "--horizon", "II", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "26. Коллокации: wergeld (горизонт III)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "wergeld", "-i", "-w", "5", "--horizon", "III", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "27. Коллокации: cyning (горизонт II, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "cyning", "-i", "-s", "insular", "-w", "5", "--horizon", "II", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "28. Коллокации: cyning (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "cyning", "-i", "-s", "insular", "-w", "5", "--horizon", "III", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "29. Коллокации: cyning (горизонт IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "cyning", "-i", "-s", "insular", "-w", "5", "--horizon", "IV", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "30. Коллокации: lex (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "lex", "-i", "-s", "continental", "-w", "5", "--horizon", "II", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "31. Коллокации: lex (горизонт III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "lex", "-i", "-s", "continental", "-w", "5", "--horizon", "III", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "32. Коллокации: componere (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "componere", "-i", "-s", "continental", "-w", "5", "--horizon", "II", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "33. Коллокации: componere (горизонт III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "componere", "-i", "-s", "continental", "-w", "5", "--horizon", "III", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
 }
