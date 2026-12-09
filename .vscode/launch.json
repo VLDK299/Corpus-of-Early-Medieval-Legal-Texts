@@ -300,5 +300,413 @@
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}"
     }
+        {
+      "name": "34. Конкорданс: sacramentum (клятва, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "sacramentum", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "35. Конкорданс: að (клятва, др.-англ., остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "að", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "36. Конкорданс: furtum (кража, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "furtum", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "37. Конкорданс: þeof (вор, др.-англ., остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "þeof", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "38. Конкорданс: poena (наказание, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "poena", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "39. Конкорданс: wite (наказание, др.-англ., остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "wite", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "40. Конкорданс: iudicium (суд, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "iudicium", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "41. Конкорданс: dom (суд, др.-англ., остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "dom", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "42. Конкорданс: rex (король, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "rex", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "43. Конкорданс: ecclesia (церковь, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "ecclesia", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "44. Конкорданс: cyric (церковь, др.-англ., остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "cyric", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "45. Конкорданс: servus (раб, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "servus", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "46. Конкорданс: þeow (раб, др.-англ., остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "þeow", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "47. Конкорданс: liber (свободный, латынь, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "liber", "-i", "-w", "7", "-s", "continental"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "48. Конкорданс: freoman (свободный, др.-англ., остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "freoman", "-i", "-w", "7", "-s", "insular"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+
+    {
+      "name": "49. Конкорданс: iudex (горизонт I, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "iudex", "-i", "-w", "7", "-s", "continental", "--horizon", "I"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "50. Конкорданс: iudex (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "iudex", "-i", "-w", "7", "-s", "continental", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "51. Конкорданс: iudex (горизонт III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "iudex", "-i", "-w", "7", "-s", "continental", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "52. Конкорданс: furtum (горизонт I, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "furtum", "-i", "-w", "7", "-s", "continental", "--horizon", "I"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "53. Конкорданс: furtum (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "furtum", "-i", "-w", "7", "-s", "continental", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "54. Конкорданс: furtum (горизонт III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "furtum", "-i", "-w", "7", "-s", "continental", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "55. Конкорданс: vulnus (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "vulnus", "-i", "-w", "7", "-s", "continental", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "56. Конкорданс: vulnus (горизонт III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "vulnus", "-i", "-w", "7", "-s", "continental", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "57. Конкорданс: faida (горизонты I–III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "faida", "-i", "-w", "7", "-s", "continental", "--horizon", "I", "II", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "58. Конкорданс: testis (горизонты I–III, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "testis", "-i", "-w", "7", "-s", "continental", "--horizon", "I", "II", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+
+    {
+      "name": "59. Конкорданс: dom (горизонт II, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "dom", "-i", "-w", "7", "-s", "insular", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "60. Конкорданс: dom (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "dom", "-i", "-w", "7", "-s", "insular", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "61. Конкорданс: dom (горизонт IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "dom", "-i", "-w", "7", "-s", "insular", "--horizon", "IV"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "62. Конкорданс: riht (горизонт II, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "riht", "-i", "-w", "7", "-s", "insular", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "63. Конкорданс: riht (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "riht", "-i", "-w", "7", "-s", "insular", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "64. Конкорданс: riht (горизонт IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "riht", "-i", "-w", "7", "-s", "insular", "--horizon", "IV"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "65. Конкорданс: bot (горизонт II, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "bot", "-i", "-w", "7", "-s", "insular", "--horizon", "II"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "66. Конкорданс: bot (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "bot", "-i", "-w", "7", "-s", "insular", "--horizon", "III"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "67. Конкорданс: bot (горизонт IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "bot", "-i", "-w", "7", "-s", "insular", "--horizon", "IV"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "68. Конкорданс: wite (горизонты II–IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "wite", "-i", "-w", "7", "-s", "insular", "--horizon", "II", "III", "IV"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "69. Конкорданс: grið (горизонты II–IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "grið", "-i", "-w", "7", "-s", "insular", "--horizon", "II", "III", "IV"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "70. Конкорданс: fæhþ (горизонты II–IV, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/concordance.py",
+      "args": ["-V", "fæhþ", "-i", "-w", "7", "-s", "insular", "--horizon", "II", "III", "IV"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+
+    {
+      "name": "71. Коллокации: iudex (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "iudex", "-i", "-s", "continental", "-w", "5", "--horizon", "II", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "72. Коллокации: furtum (горизонт II, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "furtum", "-i", "-s", "continental", "-w", "5", "--horizon", "II", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "73. Коллокации: faida (все горизонты, континент)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "faida", "-i", "-s", "continental", "-w", "5", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "74. Коллокации: dom (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "dom", "-i", "-s", "insular", "-w", "5", "--horizon", "III", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "75. Коллокации: riht (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "riht", "-i", "-s", "insular", "-w", "5", "--horizon", "III", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "76. Коллокации: að (все горизонты, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "að", "-i", "-s", "insular", "-w", "5", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "77. Коллокации: bot (горизонт III, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "bot", "-i", "-s", "insular", "-w", "5", "--horizon", "III", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "78. Коллокации: wite (все горизонты, остров)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/collocations.py",
+      "args": ["-V", "wite", "-i", "-s", "insular", "-w", "5", "--min-ll", "3.84", "--top", "30"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    }
   ]
 }
