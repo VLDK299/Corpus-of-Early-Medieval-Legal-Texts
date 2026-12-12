@@ -1,11 +1,9 @@
 """
-Общие утилиты для corpus-скриптов.
-Токенизация: \w+ (совпадает с count_tokens.py).
-Орфография не нормализуется.
-Структура путей:
-texts/anglo_saxon/<doc_id>.txt
-texts/anglo_saxon/refs/<doc_id>.refs.tsv
-texts/continental/<doc_id>.txt
+Shared utilities for corpus scripts.
+Tokenization: \w+ (matches count_tokens.py).
+Directory layout is read from subcorpora.tsv (with fallback to
+DEFAULT_SUBCORPORA). load_subcorpora is cached per absolute root path
+for the lifetime of a single CLI run.
 """
 import csv
 import re
@@ -14,15 +12,79 @@ from pathlib import Path
 
 TOKEN_RE = re.compile(r"\w+", re.UNICODE)
 
-# Допустимые значения колонки horizon в metadata.tsv
 VALID_HORIZONS = {"horizon_I", "horizon_II", "horizon_III", "horizon_IV"}
+
+DEFAULT_SUBCORPORA = {
+    "insular": {
+        "texts_dir": "anglo_saxon",
+        "word_forms_dir": "insular",
+        "refs_dir": "anglo_saxon/refs",
+        "raw_dir": "",
+    },
+    "continental": {
+        "texts_dir": "continental",
+        "word_forms_dir": "continental",
+        "refs_dir": "",
+        "raw_dir": "texts/continental/continental_raw",
+    },
+}
+
+_SUBCORPORA_CACHE: dict[str, dict] = {}
+
+
+def load_subcorpora(root=None) -> dict:
+    """
+    Load subcorpora.tsv from <root>/subcorpora.tsv.
+    Result is cached per absolute root path.
+    Returns dict: {subcorpus: {texts_dir, word_forms_dir, refs_dir, raw_dir}}.
+    """
+    root = Path(root) if root else Path(".")
+    try:
+        key = str(root.resolve())
+    except OSError:
+        key = str(root)
+
+    if key in _SUBCORPORA_CACHE:
+        return _SUBCORPORA_CACHE[key]
+
+    p = root / "subcorpora.tsv"
+    if not p.exists():
+        sys.stderr.write(
+            f"WARN: {p} not found, using built-in defaults.\n"
+        )
+        result = {k: dict(v) for k, v in DEFAULT_SUBCORPORA.items()}
+        _SUBCORPORA_CACHE[key] = result
+        return result
+
+    out = {}
+    with p.open(encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        for row in reader:
+            sub = (row.get("subcorpus") or "").strip()
+            if not sub:
+                continue
+            out[sub] = {
+                "texts_dir": (row.get("texts_dir") or "").strip(),
+                "word_forms_dir": (row.get("word_forms_dir") or sub).strip(),
+                "refs_dir": (row.get("refs_dir") or "").strip(),
+                "raw_dir": (row.get("raw_dir") or "").strip(),
+            }
+
+    if not out:
+        sys.stderr.write(
+            f"WARN: {p} is empty, using built-in defaults.\n"
+        )
+        out = {k: dict(v) for k, v in DEFAULT_SUBCORPORA.items()}
+
+    _SUBCORPORA_CACHE[key] = out
+    return out
 
 
 # ---------------------------------------------------------------------------
 # Metadata / texts
 # ---------------------------------------------------------------------------
 def load_metadata(meta_path):
-    """Загружает metadata.tsv как список словарей (строки)."""
+    """Load metadata.tsv as a list of dicts (rows)."""
     rows = []
     with open(meta_path, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f, delimiter="\t"):
@@ -31,12 +93,12 @@ def load_metadata(meta_path):
 
 
 def tokenize(text):
-    """Возвращает список (token, start, end)."""
+    """Return a list of (token, start, end)."""
     return [(m.group(), m.start(), m.end()) for m in TOKEN_RE.finditer(text)]
 
 
 def _load_refs_tsv(refs_path):
-    """Загружает refs.tsv (source_ref, text). Возвращает список пар или None."""
+    """Load refs.tsv (source_ref, text). Return a list of pairs or None."""
     if not refs_path.exists():
         return None
     with open(refs_path, encoding="utf-8-sig", newline="") as f:
@@ -50,7 +112,8 @@ def _load_refs_tsv(refs_path):
             text_idx = header.index("text")
         except ValueError:
             sys.stderr.write(
-                f"WARN: {refs_path} без колонок source_ref/text — падаю на номера строк\n"
+                f"WARN: {refs_path} has no source_ref/text columns — "
+                f"falling back to line numbers\n"
             )
             return None
         rows = []
@@ -65,27 +128,37 @@ def _load_refs_tsv(refs_path):
     return rows
 
 
-def load_doc_tokens_with_pos(doc_meta, corpus_dir, refs_subdir="refs"):
+def load_doc_tokens_with_pos(doc_meta, corpus_dir, subcorpora=None):
     """
-    Генератор (ref, token, pos) для одного документа.
-    Порядок предпочтения:
-       1. texts/anglo_saxon/refs/<doc_id>.refs.tsv  → source_ref из файла
-       2. texts/anglo_saxon/<doc_id>.txt            → номер строки (1-based)
-       3. texts/continental/<doc_id>.txt            → номер строки (1-based)
+    Yield (ref, token, pos) for a single document.
+    Paths and refs come from the subcorpora config.
+    Preference order:
+       1. texts/<refs_dir>/<doc_id_ascii>.refs.tsv
+       2. texts/<texts_dir>/<doc_id_ascii>.txt   (ref = "line N")
     """
-    subcorpus = doc_meta["subcorpus"]
-    doc_id = doc_meta["doc_id"]
-    if subcorpus == "insular":
-        base = Path(corpus_dir) / "texts" / "anglo_saxon"
-        refs_path = base / refs_subdir / f"{doc_id}.refs.tsv"
-        txt_path = base / f"{doc_id}.txt"
-    elif subcorpus == "continental":
-        base = Path(corpus_dir) / "texts" / "continental"
-        refs_path = None
-        txt_path = base / f"{doc_id}.txt"
-    else:
-        sys.stderr.write(f"WARN: неизвестный subcorpus={subcorpus} у {doc_id}\n")
+    if subcorpora is None:
+        subcorpora = load_subcorpora(Path(corpus_dir))
+
+    subcorpus = doc_meta.get("subcorpus", "")
+    doc_id = (doc_meta.get("doc_id_ascii") or doc_meta.get("doc_id") or "").strip()
+    if not doc_id:
+        sys.stderr.write(f"WARN: empty doc_id in record {doc_meta!r}\n")
         return
+    if subcorpus not in subcorpora:
+        sys.stderr.write(
+            f"WARN: unknown subcorpus={subcorpus!r} for {doc_id}\n"
+        )
+        return
+
+    cfg = subcorpora[subcorpus]
+    texts_dir = cfg["texts_dir"]
+    refs_dir = cfg.get("refs_dir", "")
+
+    base = Path(corpus_dir) / "texts" / texts_dir
+    txt_path = base / f"{doc_id}.txt"
+    refs_path = None
+    if refs_dir:
+        refs_path = Path(corpus_dir) / "texts" / refs_dir / f"{doc_id}.refs.tsv"
 
     pos = 0
     if refs_path is not None:
@@ -104,26 +177,29 @@ def load_doc_tokens_with_pos(doc_meta, corpus_dir, refs_subdir="refs"):
                     pos += 1
         return
     sys.stderr.write(
-        f"WARN: нет файла для {doc_id} "
-        f"(искал {refs_path or '-'} и {txt_path})\n"
+        f"WARN: no file for {doc_id} "
+        f"(looked for {refs_path or '-'} and {txt_path})\n"
     )
 
 
-def iter_docs(metadata, corpus_dir, subcorpus="both", horizons=None):
+def iter_docs(metadata, corpus_dir, subcorpus="both", horizons=None,
+              subcorpora=None):
     """
-    Генератор (doc_meta, tokens), где tokens — список строк.
-    Параметры:
-      subcorpus: 'both' | 'continental' | 'insular'
-      horizons:  список вида ['horizon_I', 'horizon_II'] или None (без фильтра).
+    Yield (doc_meta, tokens), where tokens is a list of strings.
+    subcorpus: 'both' | any key from subcorpora
+    horizons:  list like ['horizon_I', 'horizon_II'] or None
     """
+    if subcorpora is None:
+        subcorpora = load_subcorpora(Path(corpus_dir))
     for meta in metadata:
-        if subcorpus != "both" and meta["subcorpus"] != subcorpus:
+        if subcorpus != "both" and meta.get("subcorpus", "") != subcorpus:
             continue
         if horizons is not None:
             h = meta.get("horizon", "")
             if h not in horizons:
                 continue
-        tokens = [tok for _, tok, _ in load_doc_tokens_with_pos(meta, corpus_dir)]
+        tokens = [tok for _, tok, _ in
+                  load_doc_tokens_with_pos(meta, corpus_dir, subcorpora)]
         yield meta, tokens
 
 
@@ -132,20 +208,9 @@ def iter_docs(metadata, corpus_dir, subcorpus="both", horizons=None):
 # ---------------------------------------------------------------------------
 def parse_query(query, use_regex=False, ignore_case=False):
     """
-    Разбирает поисковый запрос.
-    Без -r:
-       - пробел разделяет фразу на токены;
-       - '*' внутри токена -> '.*' (glob-стиль);
-       - каждый токен матчится как полное слово (^...$).
-    С -r:
-       - пробел разделяет фразу на позиции (по одному регэкспу на токен);
-       - каждый фрагмент применяется как регэксп через re.match;
-       - чтобы regex-фрагмент матчился целиком, добавьте '$' вручную;
-       - литеральный пробел внутри одного регэкспа невозможен
-         (токены не содержат пробелов), поэтому '\\s+' между токенами
-         не работает — пишите фразу через пробел.
-    Возвращает список скомпилированных шаблонов; фраза матчится как
-    последовательность (см. find_matches).
+    Parse a search query.
+    Without -r: space separates a phrase; '*' is glob; match whole word.
+    With -r:  space separates the phrase into positions; each is a regex.
     """
     flags = re.IGNORECASE if ignore_case else 0
     parts = query.split()
@@ -164,11 +229,7 @@ def parse_query(query, use_regex=False, ignore_case=False):
 
 
 def find_matches(tokens, patterns):
-    """
-    Возвращает (start, end_inclusive) для каждого совпадения.
-    Фраза из L шаблонов ищется как L подряд идущих токенов,
-    каждый из которых матчится соответствующим шаблоном через .match().
-    """
+    """Yield (start, end_inclusive) for each phrase match."""
     n = len(tokens)
     L = len(patterns)
     if L == 0:
@@ -182,12 +243,7 @@ def find_matches(tokens, patterns):
 # Variants (variants.tsv)
 # ---------------------------------------------------------------------------
 def load_variants(path):
-    """
-    Загружает variants.tsv.
-    Колонки: base_term, variants (через запятую), exact (yes/no; опционально).
-    Возвращает dict base_term -> {"variants": [...], "exact": bool}.
-    Если файла нет — {}. Если колонки exact нет — exact=False.
-    """
+    """Load variants.tsv: base_term, variants, exact (optional)."""
     p = Path(path)
     if not p.exists():
         return {}
@@ -196,7 +252,7 @@ def load_variants(path):
         reader = csv.DictReader(f, delimiter="\t")
         if reader.fieldnames is None or "base_term" not in reader.fieldnames:
             sys.stderr.write(
-                f"WARN: {p} без колонки base_term — variants не загружены\n"
+                f"WARN: {p} has no base_term column — variants not loaded\n"
             )
             return {}
         for row in reader:
@@ -213,14 +269,9 @@ def load_variants(path):
 
 
 def build_variant_pattern(base, variants, ignore_case=False, exact=False):
-    """
-    Строит regex из списка вариантов.
-    exact=False: ^(?:v1|v2|...)\\w*$  — с суффиксом (wergeld -> wergeldum).
-    exact=True:  ^(?:v1|v2|...)$      — точное совпадение одного из вариантов.
-    Возвращает (compiled_pattern, regex_string) для логирования.
-    """
+    """Build ^(?:v1|v2|...)\\w*$ (exact=False) or ^(?:v1|v2|...)$ (exact=True)."""
     if not variants:
-        raise ValueError(f"Пустой список вариантов для {base!r}")
+        raise ValueError(f"Empty variant list for {base!r}")
     alt = "|".join(re.escape(v) for v in variants)
     if exact:
         regex = rf"^(?:{alt})$"

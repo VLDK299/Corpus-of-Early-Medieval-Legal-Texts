@@ -1,15 +1,15 @@
 # ============================================================
-# Copyright — НЕ публиковать
+# Copyright — DO NOT PUBLISH
 # ============================================================
 #
-# raw/                 — © Dictionary of Old English (прямо запрещено
-#                        копировать и распространять без письменного
-#                        согласия)
-# texts/               — очищенные тексты:
-#                          texts/anglo_saxon/    — производные от DOE
-#                          texts/continental/    — переводы под ©
-# word_forms/          — частотные списки словоформ (производные от texts/)
-# logs/clean_latin_log.tsv — вырезанные фрагменты латинских правд
+# raw/                 — © Dictionary of Old English (copying and
+#                        redistribution without written permission is
+#                        expressly prohibited)
+# texts/               — cleaned texts:
+#                          texts/anglo_saxon/    — derived from DOE
+#                          texts/continental/    — copyrighted translations
+# word_forms/          — word-form frequency lists (derived from texts/)
+# logs/clean_latin_log.tsv — excerpts cut from Latin law codes
 
 raw/
 texts/
@@ -17,29 +17,31 @@ word_forms/
 logs/clean_latin_log.tsv
 
 # ============================================================
-# Внутренние заметки — НЕ публиковать
+# Internal notes — DO NOT PUBLISH
 # ============================================================
 
 log.md
 decisions.md
 
 # ============================================================
-# Результаты запросов
+# Query results
 # ============================================================
 #
-# Все *.tsv — это либо результаты concordance.py / collocations.py,
-# либо производные артефакты. Исключения — метаданные и агрегаты
-# без текста (только счётчики: tokens_total / unique_forms / hapax).
+# Every *.tsv is either the output of concordance.py / collocations.py
+# or some other derived artifact. Exceptions: metadata files and
+# aggregate counter tables that contain no text (counts only:
+# tokens_total / unique_forms / hapax).
 
 *.tsv
 !metadata.tsv
 !inventory.tsv
 !variants.tsv
+!subcorpora.tsv
 !logs/tokens_report.tsv
 !logs/word_forms_report.tsv
 
 # ============================================================
-# Окружение и кэш Python
+# Python environment and cache
 # ============================================================
 
 .venv/
@@ -49,14 +51,14 @@ __pycache__/
 *.egg-info/
 
 # ============================================================
-# Личные конфигурации VS Code (decisions.md §16.4)
+# Personal VS Code configurations (decisions.md §16.4)
 # ============================================================
 
 .vscode/launch.local.json
 launch.backup.json
 
 # ============================================================
-# ОС-мусор
+# OS junk
 # ============================================================
 
 .DS_Store

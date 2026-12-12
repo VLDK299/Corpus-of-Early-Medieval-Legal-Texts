@@ -1,0 +1,3 @@
+subcorpus	texts_dir	word_forms_dir	refs_dir	raw_dir
+insular	anglo_saxon	insular	anglo_saxon/refs	
+continental	continental	continental		texts/continental/continental_raw

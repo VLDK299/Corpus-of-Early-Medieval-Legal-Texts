@@ -4,16 +4,12 @@ import sys
 from pathlib import Path
 from collections import defaultdict
 
+from corpus_utils import load_subcorpora
+
 META_PATH = Path("metadata.tsv")
 REPORT_PATH = Path("logs/tokens_report.tsv")
-SUBCORPUS_DIRS = {
-    "insular": Path("texts/anglo_saxon"),
-    "continental": Path("texts/continental"),
-}
 
-# Токен: последовательность букв/цифр, включая диакритику
 TOKEN_RE = re.compile(r"\w+", flags=re.UNICODE)
-# Только буквенные токены (без цифр)
 ALPHA_RE = re.compile(r"[^\W\d_]+", flags=re.UNICODE)
 
 
@@ -31,7 +27,7 @@ def count_tokens(path: Path) -> dict:
 
 
 def load_metadata(path: Path):
-    with path.open(encoding="utf-8", newline="") as f:
+    with path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f, delimiter="\t")
         rows = list(reader)
         fieldnames = list(reader.fieldnames or [])
@@ -53,9 +49,10 @@ def save_metadata(path: Path, rows, fieldnames):
 
 def main():
     if not META_PATH.exists():
-        print(f"Нет файла {META_PATH}. Создайте metadata.tsv сначала.")
+        print(f"File not found: {META_PATH}. Create metadata.tsv first.")
         sys.exit(1)
 
+    subcorpora = load_subcorpora(Path("."))
     rows, fieldnames = load_metadata(META_PATH)
 
     report = []
@@ -72,20 +69,21 @@ def main():
         doc_ascii = (row.get("doc_id_ascii") or doc_id).strip() or doc_id
         subcorpus = (row.get("subcorpus") or "").strip()
 
-        if subcorpus not in SUBCORPUS_DIRS:
-            unknown_sub.append(f"{doc_id} ({subcorpus or 'пусто'})")
+        if subcorpus not in subcorpora:
+            unknown_sub.append(f"{doc_id} ({subcorpus or 'empty'})")
             continue
 
-        # Сначала ищем по ascii, затем fallback на оригинал (если файл ещё не переименован)
-        txt_path = SUBCORPUS_DIRS[subcorpus] / f"{doc_ascii}.txt"
+        texts_dir = subcorpora[subcorpus]["texts_dir"]
+        base = Path("texts") / texts_dir
+        txt_path = base / f"{doc_ascii}.txt"
         if not txt_path.exists():
-            fallback = SUBCORPUS_DIRS[subcorpus] / f"{doc_id}.txt"
+            fallback = base / f"{doc_id}.txt"
             if fallback.exists():
                 txt_path = fallback
                 fell_back.append(f"{doc_ascii} -> {txt_path}")
             else:
                 missing.append(f"{doc_ascii} (doc_id={doc_id}) -> {txt_path}")
-                print(f"НЕТ ФАЙЛА: {txt_path}")
+                print(f"NO FILE: {txt_path}")
                 continue
 
         stats = count_tokens(txt_path)
@@ -108,31 +106,29 @@ def main():
         ])
         writer.writerows(report)
 
-    print("\n=== ИТОГИ ===")
+    print("\n=== SUMMARY ===")
     totals = defaultdict(int)
     for r in report:
         totals[r[0]] += r[2]
     for sub, n in updated_by_sub.items():
-        print(f"{sub}: обновлено {n} памятников, токенов всего {totals[sub]}")
-    print(f"Всего токенов: {sum(totals.values())}")
+        print(f"{sub}: updated {n} texts, {totals[sub]} tokens total")
+    print(f"Total tokens: {sum(totals.values())}")
 
     if unknown_sub:
-        print("\nНеизвестный subcorpus (не insular и не continental):")
+        print("\nUnknown subcorpus (not in subcorpora.tsv):")
         for u in unknown_sub:
             print(f"  {u}")
 
     if fell_back:
-        print("\nНайдено по старому имени (doc_id), не по doc_id_ascii:")
+        print("\nFound under old name (doc_id), not doc_id_ascii:")
         for fb in fell_back:
             print(f"  {fb}")
-        print("  Проверьте: файлы в texts/<subcorpus>/ ещё не переименованы.")
+        print("  Check: files in texts/<texts_dir>/ have not been renamed yet.")
 
     if missing:
-        print("\nПропущено (файл не найден ни по doc_id_ascii, ни по doc_id):")
+        print("\nSkipped (file not found under doc_id_ascii or doc_id):")
         for m in missing:
             print(f"  {m}")
-        print("\nПроверьте: имя файла в texts/<subcorpus>/ должно совпадать "
-              "с doc_id_ascii (или doc_id) в metadata.tsv без расширения.")
 
 
 if __name__ == "__main__":

@@ -1,34 +1,20 @@
 #!/usr/bin/env python3
 """
-Коллокации для корпуса раннесредневековых правовых текстов.
-Примеры:
+Collocations for the Early Medieval Legal Texts corpus.
+Examples:
 python scripts/collocations.py "wergeld*" -w 5
 python scripts/collocations.py "si" -s continental --min-freq 5 --top 50
 python scripts/collocations.py "cyning" -w 3 -m mi --tsv
 python scripts/collocations.py -V wergeld -i -w 5
 python scripts/collocations.py "gif" -o coll_gif.tsv
 python scripts/collocations.py -V wergeld -i --horizon II III
-Метрики:
-ll (по умолчанию) — log-likelihood (Dunning 1993);
+Metrics:
+ll (default)    — log-likelihood (Dunning 1993);
 mi              — mutual information, log2(O/E);
 tscore          — (O - E) / sqrt(O);
 dice            — 2*O / (f_node + f_coll).
-Формула таблицы 2x2:
-O11 = совместные вхождения в окне
-O12 = f_coll - O11
-O21 = total_slots - O11       (все слоты окон минус O11)
-O22 = N - total_slots - f_coll + O11
-E11 = f_coll * total_slots / N
-...
-LL  = 2*Sum Oi*ln(Oi/Ei)
-Если O22 < 0 (узел очень частотный), для этой коллокаты LL = n/a,
-остальные метрики выводятся; в stderr — агрегированное предупреждение.
-С --tsv:
-На stdout — только TSV-таблица (без служебных строк),
-служебная строка '# node=...' уходит в stderr.
-Удобно для pandas.read_csv(sep="\\t") и Excel.
---horizon: фильтр по хронологическим горизонтам (I/II/III/IV),
-  можно указывать несколько; без флага — все документы.
+--horizon: filter by chronological horizon (I/II/III/IV).
+-s/--subcorpus: 'both' or any key from subcorpora.tsv (dynamic).
 """
 import argparse
 import math
@@ -42,6 +28,7 @@ from corpus_utils import (
     find_matches,
     load_variants,
     build_variant_pattern,
+    load_subcorpora,
 )
 
 
@@ -68,55 +55,66 @@ def _normalize_horizons(raw):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Коллокации.")
+    ap = argparse.ArgumentParser(description="Collocations.")
     ap.add_argument("node", nargs="?", default=None,
-                    help="узел (слово/фраза; '*' как glob; -r для регэкспа; -V для вариантов)")
+                    help="node (word/phrase; '*' as glob; -r for regex; -V for variants)")
     ap.add_argument("-r", "--regex", action="store_true")
     ap.add_argument("-i", "--ignore-case", action="store_true")
     ap.add_argument("-w", "--window", type=int, default=5)
-    ap.add_argument("-s", "--subcorpus", choices=["both", "continental", "insular"], default="both")
+    ap.add_argument("-s", "--subcorpus", default="both",
+                    help="'both' or a key from subcorpora.tsv (default: both)")
     ap.add_argument("-n", "--min-freq", type=int, default=3,
-                    help="мин. частота совместных вхождений")
-    ap.add_argument("-m", "--measure", choices=["ll", "mi", "tscore", "dice"], default="ll")
+                    help="minimum co-occurrence frequency")
+    ap.add_argument("-m", "--measure",
+                    choices=["ll", "mi", "tscore", "dice"], default="ll")
     ap.add_argument("-t", "--top", type=int, default=100)
     ap.add_argument("--min-ll", type=float, default=None,
-                    help="отсечка по LL (например, 3.84 = p<0.05)")
+                    help="LL threshold (e.g. 3.84 = p<0.05)")
     ap.add_argument("-o", "--output")
     ap.add_argument("--tsv", action="store_true",
-                    help="чистый TSV на stdout; служебная строка '# node=...' → stderr")
+                    help="clean TSV on stdout; service header '# node=...' -> stderr")
     ap.add_argument("--horizon", nargs="+", choices=["I", "II", "III", "IV"],
-                    help="фильтр по хронологическим горизонтам (можно несколько)")
-    # variants
+                    help="filter by chronological horizon (may be repeated)")
     ap.add_argument("-V", "--variants", dest="variants_base", metavar="BASE",
-                    help="base_term из variants.tsv (расширяет запрос по вариантам орфографии)")
+                    help="base_term from variants.tsv")
     ap.add_argument("--variants-file", default="variants.tsv",
-                    help="путь к variants.tsv относительно --corpus-dir (по умолчанию variants.tsv)")
+                    help="path to variants.tsv relative to --corpus-dir")
     ap.add_argument("--variants-exact", action="store_true",
-                    help="с -V: только точные варианты, без \\w* суффикса")
+                    help="with -V: exact variants only, no \\w* suffix")
     ap.add_argument("--corpus-dir", default=".")
     ap.add_argument("--metadata", default="metadata.tsv")
     args = ap.parse_args()
 
-    # Проверки взаимоисключения
+    # Load subcorpora config and validate --subcorpus
+    subcorpora = load_subcorpora(Path(args.corpus_dir))
+    valid_subcorpora = ["both"] + sorted(subcorpora.keys())
+    if args.subcorpus not in valid_subcorpora:
+        sys.stderr.write(
+            f"ERR: --subcorpus={args.subcorpus!r} not in {valid_subcorpora}\n"
+        )
+        sys.exit(2)
+
+    # Mutually exclusive options
     if args.variants_base and args.node:
-        sys.stderr.write("ERR: укажите либо node, либо -V (не оба).\n")
+        sys.stderr.write("ERR: specify either node or -V (not both).\n")
         sys.exit(2)
     if not args.variants_base and not args.node:
-        sys.stderr.write("ERR: нужен node или -V.\n")
+        sys.stderr.write("ERR: node or -V is required.\n")
         sys.exit(2)
     if args.variants_base and args.regex:
-        sys.stderr.write("ERR: -V и -r взаимоисключающие.\n")
+        sys.stderr.write("ERR: -V and -r are mutually exclusive.\n")
         sys.exit(2)
 
     horizons = _normalize_horizons(args.horizon)
 
-    # Шаблоны
+    # Build patterns
     if args.variants_base:
         variants_path = Path(args.corpus_dir) / args.variants_file
         variants_map = load_variants(variants_path)
         if args.variants_base not in variants_map:
             sys.stderr.write(
-                f"ERR: base_term '{args.variants_base}' не найден в {variants_path}.\n"
+                f"ERR: base_term '{args.variants_base}' not found in "
+                f"{variants_path}.\n"
             )
             sys.exit(2)
         entry = variants_map[args.variants_base]
@@ -130,30 +128,34 @@ def main():
     else:
         patterns = parse_query(args.node, args.regex, args.ignore_case)
         if not patterns:
-            sys.stderr.write("ERR: пустой запрос.\n")
+            sys.stderr.write("ERR: empty query.\n")
             sys.exit(2)
         node_label = args.node
 
     metadata = load_metadata(Path(args.corpus_dir) / args.metadata)
 
-    # Сводка по фильтрам в stderr
+    # Filter summary to stderr
     filter_bits = [f"subcorpus={args.subcorpus}"]
     if horizons:
-        filter_bits.append(f"horizons={','.join(h.replace('horizon_','') for h in horizons)}")
+        filter_bits.append(
+            f"horizons={','.join(h.replace('horizon_', '') for h in horizons)}"
+        )
     sys.stderr.write(f"# filter: {'; '.join(filter_bits)}\n")
 
-    # Первый проход: частоты
+    # Pass 1: frequencies
     f_coll = Counter()
     f_node = 0
     N = 0
     docs = []
     docs_seen = 0
     for meta in metadata:
-        if args.subcorpus != "both" and meta["subcorpus"] != args.subcorpus:
+        if args.subcorpus != "both" and meta.get("subcorpus", "") != args.subcorpus:
             continue
         if horizons is not None and meta.get("horizon", "") not in horizons:
             continue
-        tokens = [tok for _, tok, _ in load_doc_tokens_with_pos(meta, args.corpus_dir)]
+        tokens = [tok for _, tok, _ in
+                  load_doc_tokens_with_pos(meta, args.corpus_dir,
+                                           subcorpora=subcorpora)]
         if not tokens:
             continue
         docs_seen += 1
@@ -164,10 +166,10 @@ def main():
             f_node += 1
 
     if f_node == 0:
-        sys.stderr.write(f'Узел "{node_label}" не найден.\n')
+        sys.stderr.write(f'Node "{node_label}" not found.\n')
         return
 
-    # Второй проход: окна
+    # Pass 2: windows
     co = Counter()
     total_slots = 0
     for tokens in docs:
@@ -180,7 +182,7 @@ def main():
                 co[tokens[i]] += 1
                 total_slots += 1
 
-    # Статистика
+    # Statistics
     rows = []
     n_invalid_ll = 0
     for coll, o11 in co.items():
@@ -211,8 +213,8 @@ def main():
 
     if n_invalid_ll:
         sys.stderr.write(
-            f"WARN: {n_invalid_ll} коллокат(ов) с O22<0 (узел слишком частотный); "
-            f"LL для них = n/a, остальные метрики валидны.\n"
+            f"WARN: {n_invalid_ll} collocate(s) with O22<0 "
+            f"(node too frequent); LL = n/a for them, other metrics are valid.\n"
         )
 
     if args.min_ll is not None:
@@ -260,7 +262,7 @@ def main():
         if args.output:
             out.close()
 
-    sys.stderr.write(f"{len(rows)} коллокат(ов).\n")
+    sys.stderr.write(f"{len(rows)} collocate(s).\n")
 
 
 if __name__ == "__main__":
